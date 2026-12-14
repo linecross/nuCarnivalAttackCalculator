@@ -61,6 +61,22 @@ function makeApp(saved: object | null = null, cardData: Record<string, any> = {}
     return { app, localStorage, getStored: () => JSON.parse(stored!) };
 }
 
+test('damage records keep partial node choices distinct from full potential at the same tier', async () => {
+    const { app } = makeApp();
+    app.cards[0] = { name: 'Striker1', star: 5, potential: 2, potentialBoxes: [true, false, true, false, false, false] };
+    app.battle = {};
+    app.getBattleTotalValue = () => 961;
+    app.getBattleTeamTotalValue = () => 961;
+    const partial = app.generateDamageRecord();
+    app.cards[0].potentialBoxes[0] = false;
+    const differentPartial = app.generateDamageRecord();
+    app.cards[0].potentialBoxes = null;
+    const full = app.generateDamageRecord();
+    app.db = { damageRecords: { where: () => ({ toArray: async () => [full, differentPartial, partial] }) } };
+
+    expect(await app.getExistsDamageRecord(partial)).toBe(partial);
+});
+
 test('CharacterLevels groups unknown identities under Other and reconciles selections', async () => {
     const cardData = {
         'SR八雲': { char: '八雲', baseHp: 1000, baseAtk: 800, potType: 'HP先行', rarity: 'SR' },

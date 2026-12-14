@@ -957,6 +957,14 @@ body{
     margin-left: auto;
     margin-right: auto;
 }
+#charInputList .potentialForm .form-check-input{
+    margin: 0;
+    cursor: pointer;
+}
+#charInputList .potentialForm .form-check-input:focus-visible{
+    outline: 2px solid var(--bs-emphasis-color);
+    outline-offset: 2px;
+}
 #charInputList .drag-handler .form-check{
     padding: 0px;
 

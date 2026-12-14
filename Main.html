@@ -19,6 +19,7 @@
 	<script type="module" src="./build/Constants.js"></script>
 	<script type="module" src="./build/BattleSystem.js"></script>
 	<link rel='stylesheet' href='./res/css/main.css' />
+	<link rel='stylesheet' href='./res/css/potential.css' />
 
 	<link rel="preload" href="./res/img/card-icon/image/char_icons.png" as="image" />
 	<link rel="preload" href="./res/img/card-icon/image/char_icons_other.png" as="image" />
@@ -575,9 +576,17 @@
 									</div>
 									<div v-if="userInput.isAdvanceMode" class="row">
 										<label class="col-auto" :for="'inputCard-pot-'+(idx+1)">潛力</label>
-										<select :id="'inputCard-pot-'+(idx+1)" class="col-auto form-control" v-model="cards[idx].potential">
+										<select :id="'inputCard-pot-'+(idx+1)" class="col-auto form-control" :value="cards[idx].potential" @change="setCardPotential(cards[idx], Number($event.target.value))">
 											<option v-for="pot in POT_SELECT" :value="pot">{{ pot }}</option>
 										</select>
+										<div class="potentialForm d-flex flex-wrap gap-1 mt-1" role="group" aria-label="潛力節點">
+											<input v-for="(box, boxIdx) in cards[idx].getPotentialBoxes()" :key="boxIdx" type="checkbox" class="form-check-input flex-shrink-0" :class="box.type + 'Pot'"
+												:aria-label="'潛力節點 ' + (boxIdx + 1) + '：' + (box.type === 'passive' ? '被動' : box.type.toUpperCase())"
+												:checked="box.checked" @change="setCardPotentialBox(cards[idx], boxIdx, $event.target.checked)" />
+										</div>
+										<div class="small mt-1">
+											<span class="text-nowrap">HP: {{ cards[idx].getHpPotential().toFixed(1) }} %</span> <span class="text-nowrap">ATK: {{ cards[idx].getAtkPotential().toFixed(1) }}%</span>
+										</div>
 									</div>
 									<div v-if="userInput.isAdvanceMode" class="row">
 										<label class="col-auto">等級</label>
