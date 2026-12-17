@@ -9,6 +9,7 @@ export class Card {
         this.star = 5;
         this.bond = 5;
         this.potential = 12;
+        this.potentialBoxes = null;
         this.limitLevel = -1;
         this.star3Rule = [];
         this.star5Rule = [];
@@ -52,22 +53,11 @@ export class Card {
             ruleArr = ruleArr.concat(this.star3Rule);
         if (this.star == 5)
             ruleArr = ruleArr.concat(this.star5Rule);
-        if ((this.rarity == Rarity.SSR || this.rarity == Rarity.SR)) {
-            if (this.potential >= 6) {
-                ruleArr = ruleArr.concat(this.pot6Rule);
-            }
-            if (this.potential >= 12) {
-                ruleArr = ruleArr.concat(this.pot12Rule);
-            }
-        }
-        else {
-            if (this.potential >= 3) {
-                ruleArr = ruleArr.concat(this.pot6Rule);
-            }
-            if (this.potential >= 6) {
-                ruleArr = ruleArr.concat(this.pot12Rule);
-            }
-        }
+        const isHighRarity = this.rarity == Rarity.SSR || this.rarity == Rarity.SR;
+        if (this.isPotentialPassiveUnlocked(isHighRarity ? 6 : 3))
+            ruleArr = ruleArr.concat(this.pot6Rule);
+        if (this.isPotentialPassiveUnlocked(isHighRarity ? 12 : 6))
+            ruleArr = ruleArr.concat(this.pot12Rule);
         return ruleArr;
     }
     getAttackRuleSummary() {
@@ -130,29 +120,65 @@ export class Card {
         return Math.floor(this.getHp() + (this.getAtk() * 5));
     }
     getHpPotential() {
-        return this.getPotentialPercent('hp', this.potential);
+        return this.potentialBoxes == null
+            ? this.getPotentialPercent('hp', this.potential)
+            : this.sumPotentialPercent('hp', this.potential, this.potentialBoxes);
     }
     getAtkPotential() {
-        return this.getPotentialPercent('atk', this.potential);
+        return this.potentialBoxes == null
+            ? this.getPotentialPercent('atk', this.potential)
+            : this.sumPotentialPercent('atk', this.potential, this.potentialBoxes);
     }
     getPotentialPercent(hpOrAtk, tier) {
-        let potType = 'D';
+        return this.sumPotentialPercent(hpOrAtk, tier, null);
+    }
+    getPotentialBoxes() {
+        const table = this.getPotentialTable();
+        const tier = this.getEffectivePotentialTier(this.potential, table.hp.length);
+        const row = Math.max(0, tier - 1);
+        return table.hp[row].map((hp, i) => ({
+            type: hp > 0 ? 'hp' : table.atk[row][i] > 0 ? 'atk' : 'passive',
+            checked: tier > 0 && (this.potentialBoxes == null || this.potentialBoxes[i] === true)
+        }));
+    }
+    isPotentialPassiveUnlocked(tier) {
+        var _a, _b;
+        const isHighRarity = this.rarity == Rarity.SSR || this.rarity == Rarity.SR;
+        if (tier !== 6 && tier !== (isHighRarity ? 12 : 3))
+            return false;
+        if (!(this.potential >= tier))
+            return false;
+        if (this.potentialBoxes == null)
+            return true;
+        // Only the passive on the visible tier can be unchecked.
+        const table = this.getPotentialTable();
+        if (tier !== this.getEffectivePotentialTier(this.potential, table.hp.length))
+            return true;
+        return (_b = (_a = this.getPotentialBoxes().find(box => box.type === 'passive')) === null || _a === void 0 ? void 0 : _a.checked) !== null && _b !== void 0 ? _b : true;
+    }
+    getPotentialTable() {
         if (this.potType == PotentialType.A)
-            potType = 'A';
-        else if (this.potType == PotentialType.B)
-            potType = 'B';
-        else if (this.potType == PotentialType.C)
-            potType = 'C';
-        else if (this.potType == PotentialType.D)
-            potType = 'D';
-        if ((this.rarity == 'R' || this.rarity == 'N') && tier > 6) {
-            tier = 6;
-        }
-        tier = tier + 1;
-        let potArr = GAME_CONFIG.POTTYPE[potType][hpOrAtk];
+            return GAME_CONFIG.POTTYPE.A;
+        if (this.potType == PotentialType.B)
+            return GAME_CONFIG.POTTYPE.B;
+        if (this.potType == PotentialType.C)
+            return GAME_CONFIG.POTTYPE.C;
+        return GAME_CONFIG.POTTYPE.D;
+    }
+    getEffectivePotentialTier(tier, tableLength) {
+        const maxTier = this.rarity == Rarity.R || this.rarity == Rarity.N ? 6 : tableLength;
+        return tier > 0 ? Math.min(Math.ceil(tier), maxTier, tableLength) : 0;
+    }
+    sumPotentialPercent(hpOrAtk, tier, boxes) {
+        if (hpOrAtk !== 'hp' && hpOrAtk !== 'atk')
+            throw new RangeError('Unknown potential stat: ' + hpOrAtk);
+        const potArr = this.getPotentialTable()[hpOrAtk];
+        const effectiveTier = this.getEffectivePotentialTier(tier, potArr.length);
         let sum = 0;
-        for (let i = 0; i < tier - 1; i++) {
-            sum += potArr[i].reduce((a, b) => a + b);
+        for (let i = 0; i < effectiveTier; i++) {
+            sum += boxes != null && i === effectiveTier - 1
+                ? potArr[i].reduce((total, value, j) => boxes[j] === true ? total + value : total, 0)
+                : potArr[i].reduce((a, b) => a + b);
         }
         return sum;
     }
