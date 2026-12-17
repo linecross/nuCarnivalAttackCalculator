@@ -7559,6 +7559,133 @@
       "star5Rule": [{ "type": "攻擊力增加", "value": "25%" }],
       "pot6Rule": [{ "type": "攻擊力增加", "value": "10%" }],
       "pot12Rule": [{ "type": "免疫睡眠" }]
+    },
+    "凝願．八雲": {
+      "char": "八雲", "fullname": "融霜煦光", "alias": null,
+      "rarity": "SSR", "class": "治療", "element": "光", "potType": "HP先行",
+      "baseHp": 7898, "baseAtk": 2170, "coolDown": 3,
+      "img": "Yakumo_SSR_13.jpg",
+      "attackRule": [{ "type": "治療", "value": "75%", "target": "全體" }],
+      "skillLv1Rule": [
+        { "type": "觸發技效果增加", "value": "34%", "turn": 3, "target": "全體" },
+        { "type": "攻擊力增加", "value": "17%", "turn": 3, "target": "全體" },
+        { "type": "持續治療", "value": "60%", "turn": 3, "target": "全體" }
+      ],
+      "skillLv2Rule": [
+        { "type": "觸發技效果增加", "value": "68%", "turn": 3, "target": "全體" },
+        { "type": "攻擊力增加", "value": "17%", "turn": 3, "target": "全體" },
+        { "type": "持續治療", "value": "70%", "turn": 3, "target": "全體" }
+      ],
+      "skillLv3Rule": [
+        { "type": "觸發技效果增加", "value": "68%", "turn": 3, "target": "全體" },
+        { "type": "攻擊力增加", "value": "17%", "turn": 3, "target": "全體" },
+        { "type": "持續治療", "value": "80%", "turn": 3, "target": "全體" }
+      ],
+      "star3Rule": [
+        { "type": "開場減少冷卻回合", "value": 3, "turn": 1, "condition": { "type": "第n回合", "value": 1 } },
+        { "type": "治療", "value": "19%", "target": "全體", "condition": "攻擊時", "skillType": "觸發" }
+      ],
+      "star5Rule": [
+        { "type": "最大HP增加", "value": "7.5%", "target": "全體" },
+        { "type": "敵方受到觸發技傷害增加", "value": "17%", "turn": 3, "condition": { "type": "攻擊方式", "value": "必殺技" } }
+      ],
+      "pot6Rule": [{ "type": "攻擊力增加", "value": "10%" }],
+      "pot12Rule": [{ "type": "免疫沉默" }]
+    },
+    "凝願．玖夜": {
+      "char": "玖夜", "fullname": "雪焰銘心", "alias": null,
+      "rarity": "SSR", "class": "攻擊", "element": "闇", "potType": "平均型",
+      "baseHp": 7329, "baseAtk": 2348, "coolDown": 3,
+      "img": "Kuya_SSR_15.jpg",
+      "attackRule": [
+        { "type": "攻擊", "value": "50%" },
+        { "type": "持續傷害", "value": "75%", "poisonTurn": 2 }
+      ],
+      "skillLv1Rule": [
+        { "type": "敵方受到傷害增加", "value": "25%", "turn": 4 },
+        { "type": "攻擊", "value": "100%" },
+        { "type": "持續傷害", "value": "208%", "poisonTurn": 1 }
+      ],
+      "skillLv2Rule": [
+        { "type": "敵方受到傷害增加", "value": "25%", "turn": 4 },
+        { "type": "攻擊", "value": "100%" },
+        { "type": "持續傷害", "value": "276%", "poisonTurn": 1 },
+        {
+          "type": "我方獲得技能",
+          "value": { "type": "持續傷害", "value": "51%", "turn": 1, "poisonTurn": 2, "condition": "攻擊時", "skillType": "觸發" },
+          "target": { "type": "定位", "value": ["攻擊", "妨礙"] }
+        }
+      ],
+      "skillLv3Rule": [
+        { "type": "敵方受到傷害增加", "value": "25%", "turn": 4 },
+        { "type": "攻擊", "value": "100%" },
+        { "type": "持續傷害", "value": "346%", "poisonTurn": 1 },
+        {
+          "type": "我方獲得技能",
+          "value": { "type": "持續傷害", "value": "51%", "turn": 1, "poisonTurn": 2, "condition": "攻擊時", "skillType": "觸發" },
+          "target": { "type": "定位", "value": ["攻擊", "妨礙"] }
+        }
+      ],
+      "star3Rule": [
+        {
+          "type": "開場減少冷卻回合", "value": 3, "turn": 1,
+          "condition": [
+            { "type": "隊伍中有定位", "value": "攻擊", "minCount": 3 },
+            { "type": "第n回合", "value": 1 }
+          ]
+        },
+        {
+          "type": "我方獲得技能",
+          "condition": [
+            { "type": "隊伍中有定位", "value": "攻擊", "minCount": 3 },
+            { "type": "第n回合", "value": 1 }
+          ],
+          "value": { "type": "免疫冷卻回合變動", "turn": 50 }
+        },
+        { "type": "敵方受到傷害增加", "value": "12%", "turn": 1, "condition": "攻擊時" }
+      ],
+      "star5Rule": [
+        { "type": "攻擊力增加", "value": "34%", "condition": { "type": "血量大於", "value": "50%" } },
+        {
+          "type": "敵方攻擊力減少", "value": "15%", "turn": 1,
+          "condition": [{ "type": "血量少於", "value": "50%" }, { "type": "攻擊時" }]
+        }
+      ],
+      "pot6Rule": [{ "type": "持續傷害增加", "value": "15%" }],
+      "pot12Rule": [{ "type": "免疫沉默" }]
+    },
+    "凝願．可爾": {
+      "char": "可爾", "fullname": "凜冬瑰禮", "alias": null,
+      "rarity": "SSR", "class": "輔助", "element": "水", "potType": "ATK先行",
+      "baseHp": 8112, "baseAtk": 2134, "coolDown": 3,
+      "img": "Garu_SSR_14.jpg",
+      "attackRule": [
+        { "type": "輔助", "value": "30%", "turn": 1, "target": "全體" },
+        { "type": "持續傷害", "value": "50%", "poisonTurn": 2 }
+      ],
+      "skillLv1Rule": [
+        { "type": "輔助", "value": "51%", "turn": 2, "target": "全體" },
+        { "type": "持續傷害增加", "value": "34%", "turn": 3, "target": "全體" }
+      ],
+      "skillLv2Rule": [
+        { "type": "輔助", "value": "60%", "turn": 2, "target": "全體" },
+        { "type": "持續傷害增加", "value": "34%", "turn": 3, "target": "全體" },
+        { "type": "持續傷害增加", "value": "38%", "turn": 3, "target": { "type": "定位", "value": ["攻擊", "妨礙"] } }
+      ],
+      "skillLv3Rule": [
+        { "type": "輔助", "value": "69%", "turn": 2, "target": "全體" },
+        { "type": "持續傷害增加", "value": "34%", "turn": 3, "target": "全體" },
+        { "type": "持續傷害增加", "value": "38%", "turn": 3, "target": { "type": "定位", "value": ["攻擊", "妨礙"] } }
+      ],
+      "star3Rule": [
+        { "type": "攻擊力增加", "value": "12%", "target": "全體" },
+        { "type": "我方受到治療增加", "value": "12%", "target": "全體" }
+      ],
+      "star5Rule": [
+        { "type": "持續傷害增加", "value": "34%", "turn": 3, "target": "全體", "condition": { "type": "攻擊方式", "value": "必殺技" } }
+      ],
+      "pot6Rule": [{ "type": "攻擊力增加", "value": "3%", "target": "全體" }],
+      "pot12Rule": [{ "type": "免疫睡眠" }]
     }
 }
   
