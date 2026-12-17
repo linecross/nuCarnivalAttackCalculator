@@ -4,6 +4,55 @@ import { ActionPattern } from '../Constants.js';
 import CardData from './sample/cardData.json';
 import '../jest/toBeAround.js';
 
+describe('Current-tier potential', () => {
+    test('adds only selected nodes to earlier tiers and uses the existing stat and damage formulas', () => {
+        const card = Card.loadCardFromJson('Striker1', CardData.Striker1);
+        card.updateCard({ hp: null, atk: null, baseHp: 1800, baseAtk: 900, bond: 0 });
+        card.potential = 2;
+        card.potentialBoxes = [true, false, true, false, false, false];
+
+        expect(card.getHpPotential()).toBe(15.5);
+        expect(card.getAtkPotential()).toBe(6);
+        expect(card.getHp()).toBe(2095);
+        expect(card.getAtk()).toBe(961);
+        expect(card.getPotentialPercent('atk', 2)).toBe(8);
+
+        const team = new Team();
+        team.addCard(card);
+        const battle = new Battle(team, 1);
+        battle.init();
+        battle.startBattle();
+        expect(battle.getTurnValue(card.name, 1)).toBe(961);
+    });
+
+    test.each([
+        { rarity: 'SSR', potType: 'HP先行', earlier: 6, visible: 12, hp: 100, atk: 100 },
+        { rarity: 'R', potType: 'NR卡', earlier: 3, visible: 6, hp: 50, atk: 50 },
+    ])('can turn off the visible $rarity passive while keeping earlier tiers active', ({ rarity, potType, earlier, visible, hp, atk }) => {
+        const card = Card.loadCardFromJson('Striker1', {
+            ...CardData.Striker1, rarity, potType,
+            pot6Rule: [{ type: '攻擊力增加', value: '10%' }],
+            pot12Rule: [{ type: '攻擊力增加', value: '20%' }],
+        });
+        const team = new Team();
+        team.addCard(card);
+        const battle = new Battle(team, 1);
+        const damage = () => {
+            battle.init();
+            battle.startBattle();
+            return battle.getTurnValue(card.name, 1);
+        };
+        expect(damage()).toBeAround(1300);
+        card.potentialBoxes = [false, true, true, true, true, true];
+        expect(card.getPotentialBoxes()[0]).toEqual({ type: 'passive', checked: false });
+        expect(card.isPotentialPassiveUnlocked(earlier)).toBe(true);
+        expect(card.isPotentialPassiveUnlocked(visible)).toBe(false);
+        expect(card.getHpPotential()).toBe(hp);
+        expect(card.getAtkPotential()).toBe(atk);
+        expect(damage()).toBeAround(1100);
+    });
+});
+
 describe('攻擊手＞基本單人測試：ATK=1000', () => {
     beforeAll(() => {
         CardCenter.setMainCardData(CardData);

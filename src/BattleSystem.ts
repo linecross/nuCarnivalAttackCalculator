@@ -143,14 +143,9 @@ export class Battle{
 		let toAddRules : Rule[] = [];
 		if (card.star >= 3) toAddRules = toAddRules.concat(card.star3Rule);
 		if (card.star >= 5) toAddRules = toAddRules.concat(card.star5Rule);
-		if (card.rarity == 'SSR' || card.rarity == 'SR'){
-			if (card.potential >= 6) toAddRules = toAddRules.concat(card.pot6Rule);
-			if (card.potential >= 12) toAddRules = toAddRules.concat(card.pot12Rule);
-		}
-		else{
-			if (card.potential >= 3) toAddRules = toAddRules.concat(card.pot6Rule);
-			if (card.potential >= 6) toAddRules = toAddRules.concat(card.pot12Rule);
-		}
+		const isHighRarity = card.rarity == Rarity.SSR || card.rarity == Rarity.SR;
+		if (card.isPotentialPassiveUnlocked(isHighRarity ? 6 : 3)) toAddRules = toAddRules.concat(card.pot6Rule);
+		if (card.isPotentialPassiveUnlocked(isHighRarity ? 12 : 6)) toAddRules = toAddRules.concat(card.pot12Rule);
 
 		toAddRules = toAddRules.filter(e => !Battle.UNUSED_RULE_TYPES.has(e.type));
 		for (const rule of toAddRules){

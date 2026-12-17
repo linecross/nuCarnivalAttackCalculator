@@ -105,7 +105,6 @@ Vue.createApp({
 			},
 			cardFilter:{
 				currentIdx: -1,
-				selectCardName: '',
 				searchStr: '',
 				searchStrOp: 'AND',
 				rarity: [],
@@ -384,15 +383,24 @@ Vue.createApp({
 						else card.star = 5;
 					}
 					
-					if (this.userGlobalInput.cardPot != null){
-						card.potential = this.userGlobalInput.cardPot;
-					}
-
+					this.setCardPotential(card, 12);
 					this.cards[i] = card;
 				}
 			}
 
 			this.setupBattle();
+		},
+		setCardPotential(card, tier){
+			card.potential = tier;
+			card.potentialBoxes = null;
+		},
+		setCardPotentialBox(card, index, checked){
+			const boxes = card.getPotentialBoxes().map(box => box.checked);
+			boxes[index] = checked;
+			if (card.potential === 0 && checked){
+				card.potential = 1;
+			}
+			card.potentialBoxes = boxes.every(Boolean) ? null : boxes;
 		},
 		getCardnameByActionOrder(){
 			var arr = [];
@@ -645,18 +653,18 @@ Vue.createApp({
 					summary.push('5星被動：'+card.star5Rule.map(e=>new LogRule(e).getFullSkillInfo()).join('／'));
 				}
 				if ((card.rarity == Rarity.SSR || card.rarity == Rarity.SR)){
-					if (card.potential >= 6){
+					if (card.isPotentialPassiveUnlocked(6)){
 						summary.push('潛6被動：'+card.pot6Rule.map(e=>new LogRule(e).getFullSkillInfo()).join('／'));
 					}
-					if (card.potential >= 12){
+					if (card.isPotentialPassiveUnlocked(12)){
 						summary.push('潛12被動：'+card.pot12Rule.map(e=>new LogRule(e).getFullSkillInfo()).join('／'));
 					}
 				}
 				else{
-					if (card.potential >= 3){
+					if (card.isPotentialPassiveUnlocked(3)){
 						summary.push('潛3被動：'+card.pot6Rule.map(e=>new LogRule(e).getFullSkillInfo()).join('／'));
 					};
-					if (card.potential >= 3){
+					if (card.isPotentialPassiveUnlocked(6)){
 						summary.push('潛6被動：'+card.pot12Rule.map(e=>new LogRule(e).getFullSkillInfo()).join('／'));
 					};
 				}
@@ -845,18 +853,17 @@ Vue.createApp({
 			this.cardFilter.searchStr = '';
 			this.cardFilter.searchStrOp = 'AND';
 			this.cardFilter.showFilter = false;
-			if (this.userInput.cardname[idx] != null && this.userInput.cardname[idx].length > 0){
-				this.cardFilter.selectCardName = this.userInput.cardname[idx];
-			}
-			else{
-				this.cardFilter.selectCardName = '';
-			}
 			var selector = document.getElementById('cardSelector');
 			var bsModal = bootstrap.Modal.getOrCreateInstance(selector);
 			bsModal.show();
 		},
 		selectCard(cardname){
-			this.cardFilter.selectCardName = cardname;
+			const idx = this.cardFilter.currentIdx;
+			const card = this.cards[idx];
+			if (card?.name === cardname){
+				this.setCardPotential(card, 12);
+			}
+			this.userInput.cardname[idx] = cardname;
 		},
 		getCardImagePath(cardData){
 			if (cardData == null || cardData.img == null){
@@ -1101,6 +1108,9 @@ Vue.createApp({
 						currentHp: card.currentHp
 					};
 					if (!forShare){
+						if (card.potentialBoxes != null){
+							cardDmgData.potentialBoxes = [...card.potentialBoxes];
+						}
 						if (this.userInput.isCardEnabled[i]){
 							cardDmgData['dmg'] = this.getBattleTotalValue(card.name);
 						}
@@ -1167,7 +1177,6 @@ Vue.createApp({
 			});
 		},
 		async getExistsDamageRecord(record){
-			var isExists = true;
 			var damageRecordList = await this.db.damageRecords.where({"turns":record.turns, "cardname":record.cardname}).toArray();
 			for (var damageRecord of damageRecordList){
 				if (JSON.stringify(record.cardActionPattern) == JSON.stringify(damageRecord.cardActionPattern)
@@ -1175,9 +1184,11 @@ Vue.createApp({
 					&& JSON.stringify(record.cardManualAction) == JSON.stringify(damageRecord.cardManualAction)
 					&& JSON.stringify(record.cardCustomTurnActionOrder) == JSON.stringify(damageRecord.cardCustomTurnActionOrder)
 				){
+					let isExists = true;
 					for (var i=0; i<5; i++){
 						if (record.cards[i] != null && damageRecord.cards[i] != null){
-							if (record.cards[i].star != damageRecord.cards[i].star || record.cards[i].potential != damageRecord.cards[i].potential){
+							if (record.cards[i].star != damageRecord.cards[i].star || record.cards[i].potential != damageRecord.cards[i].potential
+								|| record.cards[i].potentialBoxes?.join() !== damageRecord.cards[i].potentialBoxes?.join()){
 								isExists = false;
 								break;
 							}
@@ -2053,7 +2064,8 @@ Vue.createApp({
 			var result = [];
 			for (var card of this.cards){
 				if (card != null){
-					result.push(card.name + ',' + card.star + ',' + card.level + ',' + card.potential + ',' + card.atk + ',' + card.currentHp);
+					const boxes = card.potentialBoxes?.join('/') ?? '';
+					result.push([card.name, card.star, card.level, card.potential, card.atk, card.currentHp, boxes].join(','));
 				}
 			}
 			return result.sort().join(';');
@@ -2175,11 +2187,6 @@ Vue.createApp({
 			}
 			this.updateBattle();
 		},
-		'cardFilter.selectCardName'(newCardName, oldVal){
-			if (newCardName != null && newCardName.length > 0){
-				this.userInput.cardname[this.cardFilter.currentIdx] = newCardName;
-			}
-		},
 		inputJson(){
 			if (this.importJsonResult != ''){
 				this.importJsonResult = '';
@@ -2208,13 +2215,12 @@ Vue.createApp({
 		"setting.general.damageChartDisplay"(){
 			this.updateChart(true);
 		},
-		'userGlobalInput.cardPot'(newVal, oldVal){
+		'userGlobalInput.cardPot'(newVal){
 			for (var card of this.cards){
 				if (card != null){
-					card.potential = newVal;
+					this.setCardPotential(card, newVal);
 				}
 			}
-			this.updateBattle();
 		},
 		'userGlobalInput.cardActionPattern'(newVal, oldVal){
 			for (var i=0; i<5; i++){
